@@ -1,0 +1,1946 @@
+<!DOCTYPE html>
+
+<html lang="en">
+
+<head>
+
+  <meta charset="UTF-8"/>
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+
+  <title>Gigi's 11+ Fun Maths Entry Practice</title>
+
+  <meta name="description" content="A self-contained, no-API-key 11+ maths practice app with a 500-question bank."/>
+
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <script>
+
+    tailwind.config = {
+
+      theme: {
+
+        extend: {
+
+          colors: {
+
+            primary: '#5D5CDE',
+
+            'light-bg': '#FFFFFF',
+
+            'dark-bg': '#181818'
+
+          }
+
+        }
+
+      }
+
+    }
+
+  </script>
+
+  <style>
+
+    .math-equation { font-family: 'Times New Roman', serif; font-size: 1.2em; }
+
+    .timer-circle { transform: rotate(-90deg); }
+
+    .shape-canvas { border: 2px solid #e5e7eb; background: #f9fafb; }
+
+    .dark .shape-canvas { border-color: #374151; background: #1f2937; }
+
+    .focus-ring:focus { outline: none; box-shadow: 0 0 0 3px rgba(93,92,222,.35); }
+
+  </style>
+
+</head>
+
+<body class="min-h-screen bg-light-bg dark:bg-dark-bg text-gray-900 dark:text-white transition-colors duration-300">
+
+  <div class="container mx-auto px-4 py-6 max-w-4xl">
+
+    <!-- Header -->
+
+    <div class="text-center mb-8">
+
+      <h1 class="text-3xl md:text-4xl font-bold text-primary mb-2">Gigi's 11+ Fun Maths Entry Practice</h1>
+
+      <p class="text-gray-600 dark:text-gray-300">Prepare for secondary school entrance exams</p>
+
+    </div>
+
+ 
+
+    <!-- Progress Bar -->
+
+    <div class="mb-6">
+
+      <div class="flex justify-between items-center mb-2">
+
+        <span class="text-sm font-medium">Question <span id="currentQuestion">1</span> of <span id="totalQuestions">10</span></span>
+
+        <span class="text-sm font-medium">Score: <span id="score">0</span></span>
+
+      </div>
+
+      <div class="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="10">
+
+        <div id="progressBar" class="bg-primary h-2 rounded-full transition-all duration-300" style="width: 10%"></div>
+
+      </div>
+
+    </div>
+
+ 
+
+    <!-- Timer -->
+
+    <div class="flex justify-center mb-6">
+
+      <div class="relative w-20 h-20" aria-live="polite">
+
+        <svg class="w-20 h-20 timer-circle" viewBox="0 0 100 100" aria-hidden="true">
+
+          <circle cx="50" cy="50" r="45" fill="none" stroke="#e5e7eb" stroke-width="8"/>
+
+          <circle id="timerCircle" cx="50" cy="50" r="45" fill="none" stroke="#5D5CDE" stroke-width="8"
+
+                  stroke-dasharray="283" stroke-dashoffset="0" stroke-linecap="round"/>
+
+        </svg>
+
+        <div class="absolute inset-0 flex items-center justify-center">
+
+          <span id="timeLeft" class="text-xl font-bold text-primary">60</span>
+
+        </div>
+
+      </div>
+
+    </div>
+
+ 
+
+    <!-- Main Content Area -->
+
+    <div class="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-6 mb-6">
+
+      <!-- Question Display -->
+
+      <div id="questionSection">
+
+        <div class="mb-6">
+
+          <h2 class="text-xl font-semibold mb-4">Question <span id="questionNumber">1</span></h2>
+
+          <div id="questionContent" class="text-lg leading-relaxed mb-6"></div>
+
+          <canvas id="questionCanvas" class="shape-canvas mx-auto rounded-lg mb-4" style="display: none;"></canvas>
+
+          <canvas id="chartCanvas" style="display: none; max-width: 420px; margin: 0 auto;"></canvas>
+
+        </div>
+
+ 
+
+        <!-- Answer Input -->
+
+        <div id="answerSection" class="space-y-4">
+
+          <div id="multipleChoice" class="space-y-2" style="display: none;">
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+
+              <button class="answer-option bg-gray-100 dark:bg-gray-700 hover:bg-primary hover:text-white transition-colors duration-200 p-3 rounded-lg text-left text-base focus-ring" type="button"></button>
+
+              <button class="answer-option bg-gray-100 dark:bg-gray-700 hover:bg-primary hover:text-white transition-colors duration-200 p-3 rounded-lg text-left text-base focus-ring" type="button"></button>
+
+              <button class="answer-option bg-gray-100 dark:bg-gray-700 hover:bg-primary hover:text-white transition-colors duration-200 p-3 rounded-lg text-left text-base focus-ring" type="button"></button>
+
+              <button class="answer-option bg-gray-100 dark:bg-gray-700 hover:bg-primary hover:text-white transition-colors duration-200 p-3 rounded-lg text-left text-base focus-ring" type="button"></button>
+
+            </div>
+
+          </div>
+
+          <div id="textAnswer" style="display: none;">
+
+            <label class="block text-sm font-medium mb-2" for="answerInput">Your Answer:</label>
+
+            <input type="text" id="answerInput" class="w-full p-3 border border-gray-300 dark:border-gray-600 rounded-lg text-base bg-white dark:bg-gray-700 focus-ring" placeholder="Enter your answer">
+
+            <button id="submitAnswer" class="mt-3 bg-primary hover:bg-blue-600 text-white px-6 py-2 rounded-lg font-medium transition-colors duration-200 focus-ring" type="button">Submit Answer</button>
+
+          </div>
+
+        </div>
+
+      </div>
+
+ 
+
+      <!-- Solution Display -->
+
+      <div id="solutionSection" style="display: none;">
+
+        <div class="border-t border-gray-200 dark:border-gray-600 pt-6">
+
+          <h3 class="text-xl font-semibold mb-4 text-green-600 dark:text-green-400">Solution</h3>
+
+          <div id="solutionContent" class="space-y-4"></div>
+
+          <div class="mt-6 text-center">
+
+            <button id="nextQuestion" class="bg-primary hover:bg-blue-600 text-white px-8 py-3 rounded-lg font-medium transition-colors duration-200 focus-ring" type="button">Next Question</button>
+
+          </div>
+
+        </div>
+
+      </div>
+
+    </div>
+
+ 
+
+    <!-- Results -->
+
+    <div id="resultsSection" class="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-6 text-center" style="display: none;">
+
+      <h2 class="text-2xl font-bold mb-4 text-primary">Exam Complete!</h2>
+
+      <div class="text-6xl mb-4" aria-hidden="true">🎓</div>
+
+      <p class="text-xl mb-2">Final Score: <span id="finalScore" class="font-bold text-primary"></span></p>
+
+      <p id="resultMessage" class="text-lg text-gray-600 dark:text-gray-300 mb-6"></p>
+
+      <button id="restartExam" class="bg-primary hover:bg-blue-600 text-white px-8 py-3 rounded-lg font-medium transition-colors duration-200 focus-ring" type="button">Start New Exam</button>
+
+    </div>
+
+  </div>
+
+ 
+
+  <script>
+
+    // Dark mode detection
+
+    const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)');
+
+    function applyScheme() {
+
+      if (prefersDark.matches) document.documentElement.classList.add('dark');
+
+      else document.documentElement.classList.remove('dark');
+
+    }
+
+    applyScheme();
+
+    prefersDark.addEventListener?.('change', applyScheme);
+
+ 
+
+    class MathsExamApp {
+
+      constructor() {
+
+        // Exam settings
+
+        this.totalQuestions = 10; // questions per exam session
+
+        this.timePerQuestion = 60; // seconds
+
+        this.BANK_SIZE = 500;      // total unique questions in the bank
+
+ 
+
+        // State
+
+        this.currentQuestionIndex = 0;
+
+        this.score = 0;
+
+        this.timer = null;
+
+        this.timeLeft = this.timePerQuestion;
+
+        this.currentAnswer = null;
+
+        this.userAnswer = null;
+
+        this.chartInstance = null;
+
+ 
+
+        // Banks
+
+        this.questionBank = [];
+
+        this.examQuestions = [];
+
+ 
+
+        // Build 500-question bank, then start exam
+
+        this.buildQuestionBank();
+
+        this.selectExamQuestions();
+
+        this.bindEvents();
+
+        this.showQuestion();
+
+ 
+
+        // Redraw visuals on orientation/resize
+
+        window.addEventListener('resize', () => this.redrawVisuals());
+
+      }
+
+ 
+
+      // Build a 500-question bank without external APIs
+
+      buildQuestionBank() {
+
+        const types = [
+
+          'arithmetic', 'fractions', 'percentages', 'wordProblem',
+
+          'geometry', 'charts', 'patterns', 'money', 'time', 'measurement'
+
+        ];
+
+        const perType = Math.floor(this.BANK_SIZE / types.length);
+
+        const remainder = this.BANK_SIZE % types.length;
+
+ 
+
+        const seen = new Set();
+
+        const targetCountForType = (idx) => perType + (idx < remainder ? 1 : 0);
+
+ 
+
+        for (let tIndex = 0; tIndex < types.length; tIndex++) {
+
+          const type = types[tIndex];
+
+          const target = targetCountForType(tIndex);
+
+          let added = 0;
+
+          let guard = 0;
+
+          while (added < target && guard < target * 50) {
+
+            const q = this.createQuestion(type);
+
+            const sig = this.signature(q);
+
+            if (!seen.has(sig)) {
+
+              seen.add(sig);
+
+              this.questionBank.push(q);
+
+              added++;
+
+            }
+
+            guard++;
+
+          }
+
+        }
+
+ 
+
+        // If bank is short due to de-duplication, fill randomly
+
+        let guard = 0;
+
+        while (this.questionBank.length < this.BANK_SIZE && guard < this.BANK_SIZE * 10) {
+
+          const type = types[Math.floor(Math.random() * types.length)];
+
+          const q = this.createQuestion(type);
+
+          const sig = this.signature(q);
+
+          if (!seen.has(sig)) {
+
+            seen.add(sig);
+
+            this.questionBank.push(q);
+
+          }
+
+          guard++;
+
+        }
+
+      }
+
+ 
+
+      signature(q) {
+
+        return [
+
+          q.type,
+
+          q.question,
+
+          'A=' + JSON.stringify(q.answer),
+
+          q.canvasData ? 'C=' + JSON.stringify(q.canvasData) : '',
+
+          q.chartData ? 'CH=' + JSON.stringify(q.chartData) : ''
+
+        ].join('|');
+
+      }
+
+ 
+
+      selectExamQuestions() {
+
+        const indices = Array.from({ length: this.questionBank.length }, (_, i) => i);
+
+        this.shuffleArray(indices);
+
+        this.examQuestions = indices.slice(0, this.totalQuestions).map(i => this.questionBank[i]);
+
+        this.currentQuestionIndex = 0;
+
+        this.score = 0;
+
+        document.getElementById('score').textContent = '0';
+
+        document.getElementById('totalQuestions').textContent = String(this.totalQuestions);
+
+      }
+
+ 
+
+      // Question factories (same standard as original app)
+
+      createQuestion(type) {
+
+        switch (type) {
+
+          case 'arithmetic': return this.createArithmeticQuestion();
+
+          case 'fractions': return this.createFractionsQuestion();
+
+          case 'percentages': return this.createPercentagesQuestion();
+
+          case 'wordProblem': return this.createWordProblem();
+
+          case 'geometry': return this.createGeometryQuestion();
+
+          case 'charts': return this.createChartsQuestion();
+
+          case 'patterns': return this.createPatternsQuestion();
+
+          case 'money': return this.createMoneyQuestion();
+
+          case 'time': return this.createTimeQuestion();
+
+          case 'measurement': return this.createMeasurementQuestion();
+
+          default: return this.createArithmeticQuestion();
+
+        }
+
+      }
+
+ 
+
+      createArithmeticQuestion() {
+
+        const operations = ['+', '-', '×', '÷'];
+
+        const op = operations[Math.floor(Math.random() * operations.length)];
+
+        let a, b, answer, working;
+
+ 
+
+        switch (op) {
+
+          case '+':
+
+            a = Math.floor(Math.random() * 900) + 100;
+
+            b = Math.floor(Math.random() * 900) + 100;
+
+            answer = a + b;
+
+            working = [`${a} + ${b}`, `= ${answer}`];
+
+            break;
+
+          case '-':
+
+            a = Math.floor(Math.random() * 900) + 500;
+
+            b = Math.floor(Math.random() * (a - 100)) + 100;
+
+            answer = a - b;
+
+            working = [`${a} - ${b}`, `= ${answer}`];
+
+            break;
+
+          case '×':
+
+            a = Math.floor(Math.random() * 20) + 10;
+
+            b = Math.floor(Math.random() * 20) + 10;
+
+            answer = a * b;
+
+            working = [`${a} × ${b}`, `= ${answer}`];
+
+            break;
+
+          case '÷':
+
+            answer = Math.floor(Math.random() * 50) + 10;
+
+            b = Math.floor(Math.random() * 20) + 2;
+
+            a = answer * b;
+
+            working = [`${a} ÷ ${b}`, `= ${answer}`];
+
+            break;
+
+        }
+
+ 
+
+        return {
+
+          type: 'textAnswer',
+
+          question: `Calculate: ${a} ${op} ${b}`,
+
+          answer: answer,
+
+          working: working,
+
+          hasCanvas: false
+
+        };
+
+      }
+
+ 
+
+      createFractionsQuestion() {
+
+        const numerator1 = Math.floor(Math.random() * 5) + 1;
+
+        const denominator1 = Math.floor(Math.random() * 8) + 2;
+
+        const numerator2 = Math.floor(Math.random() * 5) + 1;
+
+        const denominator2 = denominator1;
+
+ 
+
+        const resultNum = numerator1 + numerator2;
+
+        const resultDen = denominator1;
+
+ 
+
+        const gcd = this.findGCD(resultNum, resultDen);
+
+        const finalNum = resultNum / gcd;
+
+        const finalDen = resultDen / gcd;
+
+ 
+
+        const answer = finalDen === 1 ? finalNum.toString() : `${finalNum}/${finalDen}`;
+
+ 
+
+        return {
+
+          type: 'textAnswer',
+
+          question: `Add these fractions: ${numerator1}/${denominator1} + ${numerator2}/${denominator2}`,
+
+          answer: answer,
+
+          working: [
+
+            `${numerator1}/${denominator1} + ${numerator2}/${denominator2}`,
+
+            `= ${resultNum}/${resultDen}`,
+
+            gcd > 1 ? `= ${finalNum}/${finalDen} (simplified)` : `= ${finalNum}/${finalDen}`
+
+          ],
+
+          hasCanvas: false
+
+        };
+
+      }
+
+ 
+
+      createPercentagesQuestion() {
+
+        const percentage = [10, 20, 25, 50, 75][Math.floor(Math.random() * 5)];
+
+        const number = Math.floor(Math.random() * 200) + 100;
+
+        const answer = (number * percentage) / 100;
+
+ 
+
+        return {
+
+          type: 'textAnswer',
+
+          question: `What is ${percentage}% of ${number}?`,
+
+          answer: answer,
+
+          working: [
+
+            `${percentage}% of ${number}`,
+
+            `= ${percentage}/100 × ${number}`,
+
+            `= ${percentage * number}/100`,
+
+            `= ${answer}`
+
+          ],
+
+          hasCanvas: false
+
+        };
+
+      }
+
+ 
+
+      createWordProblem() {
+
+        const scenarios = [
+
+          {
+
+            question: (price, quantity) => `Sarah buys ${quantity} books for £${price} each. How much does she spend in total?`,
+
+            calculate: (price, quantity) => price * quantity,
+
+            working: (price, quantity, answer) => [
+
+              `${quantity} books × £${price} each`,
+
+              `= £${answer}`
+
+            ]
+
+          },
+
+          {
+
+            question: (total, people) => `£${total} is shared equally between ${people} people. How much does each person get?`,
+
+            calculate: (total, people) => +(total / people).toFixed(2),
+
+            working: (total, people, answer) => [
+
+              `£${total} ÷ ${people} people`,
+
+              `= £${answer} each`
+
+            ]
+
+          }
+
+        ];
+
+ 
+
+        const scenario = scenarios[Math.floor(Math.random() * scenarios.length)];
+
+        const param1 = Math.floor(Math.random() * 20) + 5;
+
+        const param2 = Math.floor(Math.random() * 8) + 2;
+
+        const answer = scenario.calculate(param1, param2);
+
+ 
+
+        return {
+
+          type: 'textAnswer',
+
+          question: scenario.question(param1, param2),
+
+          answer: answer,
+
+          working: scenario.working(param1, param2, answer),
+
+          hasCanvas: false
+
+        };
+
+      }
+
+ 
+
+      createGeometryQuestion() {
+
+        const shapes = ['rectangle', 'triangle'];
+
+        const shape = shapes[Math.floor(Math.random() * shapes.length)];
+
+ 
+
+        if (shape === 'rectangle') {
+
+          const length = Math.floor(Math.random() * 10) + 5;
+
+          const width = Math.floor(Math.random() * 8) + 3;
+
+          const area = length * width;
+
+ 
+
+          return {
+
+            type: 'textAnswer',
+
+            question: `Find the area of this rectangle:`,
+
+            answer: area,
+
+            working: [
+
+              `Area = length × width`,
+
+              `Area = ${length} × ${width}`,
+
+              `Area = ${area} square units`
+
+            ],
+
+            hasCanvas: true,
+
+            canvasData: { type: 'rectangle', length, width, units: 'cm' }
+
+          };
+
+        } else {
+
+          const base = Math.floor(Math.random() * 10) + 6;
+
+          const height = Math.floor(Math.random() * 8) + 4;
+
+          const area = (base * height) / 2;
+
+ 
+
+          return {
+
+            type: 'textAnswer',
+
+            question: `Find the area of this triangle:`,
+
+            answer: area,
+
+            working: [
+
+              `Area = ½ × base × height`,
+
+              `Area = ½ × ${base} × ${height}`,
+
+              `Area = ${area} square units`
+
+            ],
+
+            hasCanvas: true,
+
+            canvasData: { type: 'triangle', base, height, units: 'cm' }
+
+          };
+
+        }
+
+      }
+
+ 
+
+      createChartsQuestion() {
+
+        const subjects = ['Math', 'English', 'Science', 'History'];
+
+        const scores = subjects.map(() => Math.floor(Math.random() * 40) + 60);
+
+        const maxScore = Math.max(...scores);
+
+        const maxIndex = scores.indexOf(maxScore);
+
+ 
+
+        return {
+
+          type: 'multipleChoice',
+
+          question: 'Which subject has the highest score according to this bar chart?',
+
+          answer: subjects[maxIndex],
+
+          options: this.shuffleArray([...subjects]),
+
+          working: [
+
+            'Looking at the bar chart:',
+
+            ...subjects.map((subject, i) => `${subject}: ${scores[i]} marks`),
+
+            `The highest score is ${maxScore} in ${subjects[maxIndex]}`
+
+          ],
+
+          hasCanvas: false,
+
+          hasChart: true,
+
+          chartData: { subjects, scores }
+
+        };
+
+      }
+
+ 
+
+      createPatternsQuestion() {
+
+        const start = Math.floor(Math.random() * 10) + 1;
+
+        const step = [2, 3, 4, 5][Math.floor(Math.random() * 4)];
+
+        const sequence = [start, start + step, start + 2*step, start + 3*step];
+
+        const nextNumber = start + 4*step;
+
+ 
+
+        return {
+
+          type: 'textAnswer',
+
+          question: `What is the next number in this sequence? ${sequence.join(', ')}, ?`,
+
+          answer: nextNumber,
+
+          working: [
+
+            `Sequence: ${sequence.join(', ')}`,
+
+            `Pattern: each number increases by ${step}`,
+
+            `${sequence[sequence.length - 1]} + ${step} = ${nextNumber}`
+
+          ],
+
+          hasCanvas: false
+
+        };
+
+      }
+
+ 
+
+      createMoneyQuestion() {
+
+        const items = [
+
+          { name: 'pencil', price: 0.45 },
+
+          { name: 'ruler', price: 0.85 },
+
+          { name: 'eraser', price: 0.35 },
+
+          { name: 'notebook', price: 1.25 }
+
+        ];
+
+ 
+
+        const selectedItems = this.shuffleArray([...items]).slice(0, 3);
+
+        const total = selectedItems.reduce((sum, item) => sum + item.price, 0);
+
+        const totalRounded = Math.round(total * 100) / 100;
+
+ 
+
+        return {
+
+          type: 'textAnswer',
+
+          question: `Calculate the total cost:\n${selectedItems.map(item => `${item.name}: £${item.price.toFixed(2)}`).join('\n')}`,
+
+          answer: totalRounded.toFixed(2), // keep monetary to 2dp internally
+
+          working: [
+
+            ...selectedItems.map(item => `${item.name}: £${item.price.toFixed(2)}`),
+
+            `Total: £${selectedItems.map(item => item.price.toFixed(2)).join(' + £')}`,
+
+            `= £${totalRounded.toFixed(2)}`
+
+          ],
+
+          hasCanvas: false
+
+        };
+
+      }
+
+ 
+
+      createTimeQuestion() {
+
+        const hours = Math.floor(Math.random() * 12) + 1;
+
+        const minutes = [0, 15, 30, 45][Math.floor(Math.random() * 4)];
+
+        const addHours = Math.floor(Math.random() * 3) + 1;
+
+        const addMinutes = [0, 15, 30, 45][Math.floor(Math.random() * 4)];
+
+ 
+
+        let resultHours = hours + addHours;
+
+        let resultMinutes = minutes + addMinutes;
+
+ 
+
+        if (resultMinutes >= 60) {
+
+          resultHours += 1;
+
+          resultMinutes -= 60;
+
+        }
+
+        if (resultHours > 12) resultHours -= 12;
+
+ 
+
+        const formatTime = (h, m) => `${h}:${m.toString().padStart(2, '0')}`;
+
+ 
+
+        return {
+
+          type: 'textAnswer',
+
+          question: `If it is ${formatTime(hours, minutes)} now, what time will it be in ${addHours} hours and ${addMinutes} minutes?`,
+
+          answer: formatTime(resultHours, resultMinutes),
+
+          working: [
+
+            `Start time: ${formatTime(hours, minutes)}`,
+
+            `Add: ${addHours} hours ${addMinutes} minutes`,
+
+            `${formatTime(hours, minutes)} + ${addHours}:${addMinutes.toString().padStart(2, '0')} = ${formatTime(resultHours, resultMinutes)}`
+
+          ],
+
+          hasCanvas: false
+
+        };
+
+      }
+
+ 
+
+      createMeasurementQuestion() {
+
+        const conversions = [
+
+          { from: 'cm', to: 'mm', factor: 10, unit: 'centimetres to millimetres' },
+
+          { from: 'm', to: 'cm', factor: 100, unit: 'metres to centimetres' },
+
+          { from: 'kg', to: 'g', factor: 1000, unit: 'kilograms to grams' }
+
+        ];
+
+ 
+
+        const conversion = conversions[Math.floor(Math.random() * conversions.length)];
+
+        const value = Math.floor(Math.random() * 20) + 1;
+
+        const answer = value * conversion.factor;
+
+ 
+
+        return {
+
+          type: 'textAnswer',
+
+          question: `Convert ${value}${conversion.from} to ${conversion.to}`,
+
+          answer: answer,
+
+          working: [
+
+            `${value}${conversion.from} to ${conversion.to}`,
+
+            `1${conversion.from} = ${conversion.factor}${conversion.to}`,
+
+            `${value}${conversion.from} = ${value} × ${conversion.factor}${conversion.to}`,
+
+            `= ${answer}${conversion.to}`
+
+          ],
+
+          hasCanvas: false
+
+        };
+
+      }
+
+ 
+
+      // Helpers
+
+      findGCD(a, b) { while (b !== 0) { const t = b; b = a % b; a = t; } return a; }
+
+      shuffleArray(array) {
+
+        for (let i = array.length - 1; i > 0; i--) {
+
+          const j = Math.floor(Math.random() * (i + 1));
+
+          [array[i], array[j]] = [array[j], array[i]];
+
+        }
+
+        return array;
+
+      }
+
+ 
+
+      bindEvents() {
+
+        document.getElementById('nextQuestion').addEventListener('click', () => this.nextQuestion());
+
+        document.getElementById('submitAnswer').addEventListener('click', () => this.submitAnswer());
+
+        document.getElementById('answerInput').addEventListener('keypress', (e) => { if (e.key === 'Enter') this.submitAnswer(); });
+
+        document.getElementById('restartExam').addEventListener('click', () => this.restartExam());
+
+ 
+
+        // Multiple choice events
+
+        document.querySelectorAll('.answer-option').forEach(button => {
+
+          button.addEventListener('click', (e) => this.selectMultipleChoice(e.currentTarget));
+
+        });
+
+      }
+
+ 
+
+      // Display logic
+
+      showQuestion() {
+
+        if (this.currentQuestionIndex >= this.totalQuestions) {
+
+          this.showResults();
+
+          return;
+
+        }
+
+ 
+
+        const question = this.examQuestions[this.currentQuestionIndex];
+
+        this.currentAnswer = question.answer;
+
+ 
+
+        // Update UI
+
+        document.getElementById('currentQuestion').textContent = this.currentQuestionIndex + 1;
+
+        document.getElementById('questionNumber').textContent = this.currentQuestionIndex + 1;
+
+        document.getElementById('questionContent').innerHTML = question.question.replace(/\n/g, '<br>');
+
+ 
+
+        // Update progress
+
+        const progress = ((this.currentQuestionIndex + 1) / this.totalQuestions) * 100;
+
+        document.getElementById('progressBar').style.width = progress + '%';
+
+        document.querySelector('[role="progressbar"]')?.setAttribute('aria-valuenow', String(Math.round(progress)));
+
+ 
+
+        // Show appropriate answer section
+
+        document.getElementById('multipleChoice').style.display = question.type === 'multipleChoice' ? 'block' : 'none';
+
+        document.getElementById('textAnswer').style.display = question.type === 'textAnswer' ? 'block' : 'none';
+
+ 
+
+        if (question.type === 'multipleChoice') {
+
+          const buttons = document.querySelectorAll('.answer-option');
+
+          buttons.forEach((btn, index) => {
+
+            const option = question.options[index] ?? '';
+
+            btn.textContent = option;
+
+            btn.disabled = !option;
+
+            btn.classList.remove('bg-primary', 'text-white');
+
+            btn.classList.add('bg-gray-100', 'dark:bg-gray-700');
+
+          });
+
+        } else {
+
+          document.getElementById('answerInput').value = '';
+
+          document.getElementById('answerInput').focus();
+
+        }
+
+ 
+
+        // Handle canvas/chart
+
+        this.handleVisuals(question);
+
+ 
+
+        // Show/hide sections
+
+        document.getElementById('questionSection').style.display = 'block';
+
+        document.getElementById('solutionSection').style.display = 'none';
+
+ 
+
+        // Start timer
+
+        this.startTimer();
+
+      }
+
+ 
+
+      handleVisuals(question) {
+
+        const canvas = document.getElementById('questionCanvas');
+
+        const chartCanvas = document.getElementById('chartCanvas');
+
+ 
+
+        // Hide both by default
+
+        canvas.style.display = 'none';
+
+        chartCanvas.style.display = 'none';
+
+ 
+
+        // Destroy existing chart if any (prevents growth/stacking)
+
+        if (this.chartInstance) {
+
+          try { this.chartInstance.destroy(); } catch (e) {}
+
+          this.chartInstance = null;
+
+        }
+
+ 
+
+        if (question.hasCanvas) {
+
+          canvas.style.display = 'block';
+
+          this.drawShape(canvas, question.canvasData);
+
+        } else if (question.hasChart) {
+
+          chartCanvas.style.display = 'block';
+
+          this.drawChart(chartCanvas, question.chartData);
+
+        }
+
+      }
+
+ 
+
+      // Redraw current visuals on resize/orientation change
+
+      redrawVisuals() {
+
+        const q = this.examQuestions[this.currentQuestionIndex];
+
+        if (!q) return;
+
+        this.handleVisuals(q);
+
+      }
+
+ 
+
+      // Improved shape drawing with safe label placement and HiDPI
+
+      drawShape(canvas, data) {
+
+        const DPR = window.devicePixelRatio || 1;
+
+        const parent = canvas.parentElement;
+
+        const available = parent ? parent.clientWidth : (window.innerWidth || 360);
+
+        const cssW = Math.min(420, Math.max(280, available - 0)); // container already padded
+
+        const cssH = Math.round(cssW * 0.66);
+
+ 
+
+        // Set canvas size for high DPI
+
+        canvas.style.width = cssW + 'px';
+
+        canvas.style.height = cssH + 'px';
+
+        canvas.width = Math.round(cssW * DPR);
+
+        canvas.height = Math.round(cssH * DPR);
+
+ 
+
+        const ctx = canvas.getContext('2d');
+
+        ctx.setTransform(DPR, 0, 0, DPR, 0, 0); // scale to CSS pixels
+
+ 
+
+        const W = cssW, H = cssH;
+
+        const color = '#5D5CDE';
+
+        const pad = 12;
+
+ 
+
+        // Responsive font size
+
+        const fontPx = Math.max(12, Math.min(16, Math.round(W * 0.045)));
+
+        ctx.strokeStyle = color;
+
+        ctx.lineWidth = 2;
+
+        ctx.font = `600 ${fontPx}px Arial, Helvetica, sans-serif`;
+
+        ctx.fillStyle = color;
+
+        ctx.textBaseline = 'middle';
+
+ 
+
+        const unit = data.units || 'units';
+
+ 
+
+        // Utility: safely place text within canvas bounds
+
+        const safeText = (text, x, y, align = 'center') => {
+
+          const tw = ctx.measureText(text).width;
+
+          let nx = x, ny = y;
+
+          if (align === 'center') {
+
+            nx = Math.max(pad + tw / 2, Math.min(W - pad - tw / 2, x));
+
+            ctx.textAlign = 'center';
+
+          } else if (align === 'left') {
+
+            nx = Math.max(pad, Math.min(W - pad - tw, x));
+
+            ctx.textAlign = 'left';
+
+          } else {
+
+            nx = Math.max(pad + tw, Math.min(W - pad, x));
+
+            ctx.textAlign = 'right';
+
+          }
+
+          ny = Math.max(pad, Math.min(H - pad, y));
+
+          ctx.fillText(text, nx, ny);
+
+        };
+
+ 
+
+        ctx.clearRect(0, 0, W, H);
+
+ 
+
+        if (data.type === 'rectangle') {
+
+          const margin = 24;
+
+          const rectW = W - margin * 2;
+
+          const rectH = Math.max(70, H - margin * 3);
+
+          const x = margin;
+
+          const y = (H - rectH) / 2;
+
+ 
+
+          ctx.strokeRect(x, y, rectW, rectH);
+
+ 
+
+          // Top label (length)
+
+          const topText = `${data.length} ${unit}`;
+
+          const topY = (y - 10 < pad) ? (y + 16) : (y - 10);
+
+          safeText(topText, x + rectW / 2, topY, 'center');
+
+ 
+
+          // Side label (width) — prefer outside-left, fallback inside-left
+
+          const sideText = `${data.width} ${unit}`;
+
+          const tw = ctx.measureText(sideText).width;
+
+          let sideX = x - 10; // outside left
+
+          let align = 'right';
+
+          if (sideX - tw < pad) { sideX = x + 10; align = 'left'; } // move inside if clipping
+
+          safeText(sideText, sideX, y + rectH / 2, align);
+
+        }
+
+ 
+
+        if (data.type === 'triangle') {
+
+          const x1 = W / 2, y1 = pad + 8;
+
+          const x2 = pad + 8, y2 = H - pad - 8;
+
+          const x3 = W - pad - 8, y3 = H - pad - 8;
+
+ 
+
+          ctx.beginPath();
+
+          ctx.moveTo(x1, y1);
+
+          ctx.lineTo(x2, y2);
+
+          ctx.lineTo(x3, y3);
+
+          ctx.closePath();
+
+          ctx.stroke();
+
+ 
+
+          // Base label
+
+          const baseText = `${data.base} ${unit}`;
+
+          const baseY = (y2 + 18 > H - pad) ? (y2 - 12) : (y2 + 18);
+
+          safeText(baseText, (x2 + x3) / 2, baseY, 'center');
+
+ 
+
+          // Height label near left side
+
+          const heightText = `${data.height} ${unit}`;
+
+          const twH = ctx.measureText(heightText).width;
+
+          let hx = x2 - 10;
+
+          let ha = 'right';
+
+          if (hx - twH < pad) { hx = x2 + 10; ha = 'left'; }
+
+          const hy = y2 - (y2 - y1) / 2;
+
+          safeText(heightText, hx, hy, ha);
+
+        }
+
+      }
+
+ 
+
+      // Chart.js with fixed size to avoid resize loops; always destroy previous instance
+
+      drawChart(canvas, data) {
+
+        // Set a stable pixel size based on container width
+
+        const DPR = window.devicePixelRatio || 1;
+
+        const parent = canvas.parentElement;
+
+        const available = parent ? parent.clientWidth : (window.innerWidth || 360);
+
+        const cssWidth = Math.min(420, Math.max(260, available));
+
+        const cssHeight = 240; // fixed height to avoid feedback loops
+
+ 
+
+        // Apply CSS size
+
+        canvas.style.width = cssWidth + 'px';
+
+        canvas.style.height = cssHeight + 'px';
+
+ 
+
+        // Match internal resolution for crispness
+
+        canvas.width = Math.round(cssWidth * DPR);
+
+        canvas.height = Math.round(cssHeight * DPR);
+
+ 
+
+        const ctx = canvas.getContext('2d');
+
+        // Reset transform to identity
+
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
+
+ 
+
+        // Destroy any lingering chart (safety; should already be destroyed)
+
+        if (this.chartInstance) {
+
+          try { this.chartInstance.destroy(); } catch (e) {}
+
+          this.chartInstance = null;
+
+        }
+
+ 
+
+        // Create chart with responsive:false to stop Chart.js resizing the canvas
+
+        this.chartInstance = new Chart(ctx, {
+
+          type: 'bar',
+
+          data: {
+
+            labels: data.subjects,
+
+            datasets: [{
+
+              label: 'Scores',
+
+              data: data.scores,
+
+              backgroundColor: '#5D5CDE',
+
+              borderColor: '#4A4ACA',
+
+              borderWidth: 1,
+
+              borderRadius: 6
+
+            }]
+
+          },
+
+          options: {
+
+            responsive: false,
+
+            maintainAspectRatio: false,
+
+            animation: false,
+
+            devicePixelRatio: DPR,
+
+            plugins: { legend: { display: false } },
+
+            scales: {
+
+              y: { beginAtZero: true, max: 100, grid: { color: 'rgba(148,163,184,0.25)' } },
+
+              x: { grid: { display: false } }
+
+            }
+
+          }
+
+        });
+
+      }
+
+ 
+
+      startTimer() {
+
+        clearInterval(this.timer);
+
+        this.timeLeft = this.timePerQuestion;
+
+        this.updateTimerDisplay();
+
+ 
+
+        this.timer = setInterval(() => {
+
+          this.timeLeft--;
+
+          this.updateTimerDisplay();
+
+ 
+
+          if (this.timeLeft <= 0) {
+
+            this.timeUp();
+
+          }
+
+        }, 1000);
+
+      }
+
+ 
+
+      updateTimerDisplay() {
+
+        document.getElementById('timeLeft').textContent = Math.max(0, this.timeLeft).toString();
+
+        const circumference = 283;
+
+        const offset = circumference - (this.timeLeft / this.timePerQuestion) * circumference;
+
+        document.getElementById('timerCircle').style.strokeDashoffset = String(Math.max(0, offset));
+
+      }
+
+ 
+
+      timeUp() {
+
+        clearInterval(this.timer);
+
+        this.userAnswer = null;
+
+        this.showSolution(false, true);
+
+      }
+
+ 
+
+      submitAnswer() {
+
+        const question = this.examQuestions[this.currentQuestionIndex];
+
+ 
+
+        if (question.type === 'textAnswer') {
+
+          this.userAnswer = document.getElementById('answerInput').value.trim();
+
+        }
+
+ 
+
+        if (!this.userAnswer) {
+
+          alert('Please enter an answer before submitting.');
+
+          return;
+
+        }
+
+ 
+
+        clearInterval(this.timer);
+
+        const isCorrect = this.checkAnswer();
+
+        this.showSolution(isCorrect);
+
+      }
+
+ 
+
+      selectMultipleChoice(button) {
+
+        document.querySelectorAll('.answer-option').forEach(btn => {
+
+          btn.classList.remove('bg-primary', 'text-white');
+
+          btn.classList.add('bg-gray-100', 'dark:bg-gray-700');
+
+        });
+
+ 
+
+        button.classList.remove('bg-gray-100', 'dark:bg-gray-700');
+
+        button.classList.add('bg-primary', 'text-white');
+
+ 
+
+        this.userAnswer = button.textContent;
+
+ 
+
+        setTimeout(() => {
+
+          clearInterval(this.timer);
+
+          const isCorrect = this.checkAnswer();
+
+          this.showSolution(isCorrect);
+
+        }, 450);
+
+      }
+
+ 
+
+      normalize(val) {
+
+        if (val === null || val === undefined) return '';
+
+        let s = String(val).trim().toLowerCase();
+
+ 
+
+        // Times (h:mm)
+
+        if (/^\d{1,2}:\d{2}$/.test(s)) return s;
+
+ 
+
+        // Strip currency symbols and commas
+
+        s = s.replace(/[£$,\s]+/g, '').trim();
+
+ 
+
+        // Fractions a/b -> reduce
+
+        if (/^\d+\s*\/\s*\d+$/.test(s)) {
+
+          let [n, d] = s.split('/').map(x => parseInt(x.trim(), 10));
+
+          if (d === 0) return 'inf';
+
+          const g = this.findGCD(n, d);
+
+          n = n / g; d = d / g;
+
+          if (d === 1) return String(n);
+
+          return `${n}/${d}`;
+
+        }
+
+ 
+
+        const num = Number(s);
+
+        if (!isNaN(num)) {
+
+          return Number.isInteger(num) ? String(num) : String(+num.toFixed(2));
+
+        }
+
+ 
+
+        return s;
+
+      }
+
+ 
+
+      checkAnswer() {
+
+        const userN = this.normalize(this.userAnswer);
+
+        const correctN = this.normalize(this.currentAnswer);
+
+        return userN === correctN;
+
+      }
+
+ 
+
+      showSolution(isCorrect, timedOut = false) {
+
+        const question = this.examQuestions[this.currentQuestionIndex];
+
+ 
+
+        // Clean up chart if visible on solution (prevents background resizes)
+
+        if (this.chartInstance) {
+
+          try { this.chartInstance.destroy(); } catch (e) {}
+
+          this.chartInstance = null;
+
+        }
+
+ 
+
+        if (isCorrect) {
+
+          this.score++;
+
+          document.getElementById('score').textContent = this.score;
+
+        }
+
+ 
+
+        const status = isCorrect ? '✓ Correct' : (timedOut ? '⏰ Time up' : '✗ Incorrect');
+
+        const statusClass = isCorrect
+
+          ? 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200'
+
+          : 'bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200';
+
+ 
+
+        const yourAns = this.userAnswer
+
+          ? this.userAnswer
+
+          : (timedOut ? 'No answer (time up)' : 'No answer provided');
+
+ 
+
+        const solutionContent = document.getElementById('solutionContent');
+
+        solutionContent.innerHTML = `
+
+          <div class="mb-4">
+
+            <span class="inline-block px-3 py-1 rounded-full text-sm font-medium ${statusClass}">
+
+              ${status}
+
+            </span>
+
+          </div>
+
+          <div class="mb-4">
+
+            <p class="font-medium">Correct Answer: <span class="text-primary">${this.currentAnswer}</span></p>
+
+            <p class="text-gray-600 dark:text-gray-400">Your Answer: ${yourAns}</p>
+
+          </div>
+
+          <div class="bg-gray-50 dark:bg-gray-900 p-4 rounded-lg">
+
+            <h4 class="font-medium mb-2">Working:</h4>
+
+            <div class="math-equation space-y-1">
+
+              ${question.working.map(step => `<div>${step}</div>`).join('')}
+
+            </div>
+
+          </div>
+
+        `;
+
+ 
+
+        document.getElementById('solutionSection').style.display = 'block';
+
+      }
+
+ 
+
+      nextQuestion() {
+
+        // Safety: destroy chart before switching
+
+        if (this.chartInstance) {
+
+          try { this.chartInstance.destroy(); } catch (e) {}
+
+          this.chartInstance = null;
+
+        }
+
+        this.currentQuestionIndex++;
+
+        this.userAnswer = null;
+
+        this.showQuestion();
+
+      }
+
+ 
+
+      showResults() {
+
+        // Safety: destroy chart on results
+
+        if (this.chartInstance) {
+
+          try { this.chartInstance.destroy(); } catch (e) {}
+
+          this.chartInstance = null;
+
+        }
+
+ 
+
+        document.getElementById('questionSection').style.display = 'none';
+
+        document.getElementById('solutionSection').style.display = 'none';
+
+ 
+
+        const percentage = Math.round((this.score / this.totalQuestions) * 100);
+
+        document.getElementById('finalScore').textContent = `${this.score}/${this.totalQuestions} (${percentage}%)`;
+
+ 
+
+        let message = '';
+
+        if (percentage >= 80) {
+
+          message = 'Excellent! You\'re well prepared for the 11+ exam!';
+
+        } else if (percentage >= 60) {
+
+          message = 'Good work! Keep practicing to improve further.';
+
+        } else {
+
+          message = 'Keep studying! Practice makes perfect.';
+
+        }
+
+ 
+
+        document.getElementById('resultMessage').textContent = message;
+
+        document.getElementById('resultsSection').style.display = 'block';
+
+      }
+
+ 
+
+      restartExam() {
+
+        clearInterval(this.timer);
+
+        // Safety: destroy chart on restart
+
+        if (this.chartInstance) {
+
+          try { this.chartInstance.destroy(); } catch (e) {}
+
+          this.chartInstance = null;
+
+        }
+
+        this.selectExamQuestions();
+
+        this.showQuestion();
+
+      }
+
+    }
+
+ 
+
+    // Initialize the app
+
+    window.addEventListener('load', () => new MathsExamApp());
+
+  </script>
+
+</body>
+
+</html>
+
+ 
+
